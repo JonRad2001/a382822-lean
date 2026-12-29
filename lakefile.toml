@@ -1,0 +1,15 @@
+name = "a382822"
+version = "1.0.0"
+defaultTargets = ["Challenge", "Solution"]
+
+[[lean_lib]]
+name = "Challenge"
+
+[[lean_lib]]
+name = "GreedyDivision"
+
+[[lean_lib]]
+name = "A382822"
+
+[[lean_lib]]
+name = "Solution"

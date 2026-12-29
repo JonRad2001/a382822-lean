@@ -1,0 +1,146 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "A greedy permutation of the positive integers and its even runs (OEIS A382822)"
+  description: >-
+    Starting at 1, an odd term selects the least unused positive even integer.
+    An even term 2t is followed by t if t is new and by 3t otherwise.
+    We construct the unique sequence, prove that it takes each positive integer
+    exactly once, and show that for every positive L the value 2^L starts a
+    maximal run of exactly L even terms. The two Lean proofs use a direct
+    history invariant and a general classification of greedy division rules,
+    respectively.
+  authors: ["Jonathan Radeck"]
+  responsible_maintainers: ["Jonathan Radeck"]
+  license: Apache-2.0
+
+classification:
+  arxiv: [math.NT, math.CO]
+  msc2020: ["11B37", "11B83", "05A05"]
+
+sources:
+  - title: "OEIS A382822, a sequence defined by a greedy even choice and a halving rule"
+    id: "https://oeis.org/A382822"
+    type: other
+    authors: ["Enrique Navarrete"]
+    contributors:
+      - name: "James C. McMahon"
+        role: "Author of the Mathematica program and the table of 10,000 terms"
+    location: "Revision 35, definition, comments, program and linked table"
+    relationship: formalizes
+    note: >-
+      The entry suggests that the sequence is a permutation and mentions six
+      as an apparent maximum length for even runs. We prove the permutation
+      conjecture and disprove that bound by proving all positive lengths occur.
+      The entry supplies the problem and numerical data, without a proof.
+    author_endorsement: not-contacted
+  - title: "Solution of problem 2548★, Crux Mathematicorum 30 (2004), no. 4"
+    id: "https://cms.math.ca/wp-content/uploads/crux-pdfs/CRUXv30n4.pdf#page=43"
+    type: paper
+    authors: ["Mateusz Kwaśnicki"]
+    contributors:
+      - name: "Clark Kimberling"
+        role: "Problem proposer"
+    location: "Pages 235 to 239, especially the general theorem on page 235"
+    relationship: background
+    note: >-
+      A related multiplicative independence criterion for a different sequence
+      using floor division and multiplication of the current term. Neither proof
+      assumes this theorem.
+  - title: "The EKG Sequence"
+    id: "https://arxiv.org/abs/math/0204011"
+    type: paper
+    authors: ["Jeffrey C. Lagarias", "Eric M. Rains", "N. J. A. Sloane"]
+    location: "Section 2, especially Lemma 3"
+    relationship: background
+    note: >-
+      An analogous exhaustion argument for a different greedy permutation
+      defined by common divisors of neighbours. No lemma is imported as a premise.
+
+related_formalizations:
+  - id: "https://github.com/JonRad2001/integer-sequences-lean/blob/993b6e23293d25dc609beaa2db63ef7ac7bbcf31/A382822.lean"
+    relationship: adapts
+    note: >-
+      Earlier project source A382822.lean for Lean 4.33.1. The direct proof
+      is ported into Challenge.lean, with a shorter coverage argument.
+      The new A382822.lean proves the run result by a separate argument.
+  - id: "https://github.com/JonRad2001/integer-sequences-lean/blob/993b6e23293d25dc609beaa2db63ef7ac7bbcf31/GreedyDivision.lean"
+    relationship: adapts
+    note: >-
+      Earlier project source GreedyDivision.lean for Lean 4.33.1, ported
+      to Lean 4.37.1 without external packages. The public source
+      includes editorial changes to the earlier working copy. Neither file is
+      required to build the present project.
+
+status:
+  scope: >-
+    One compared theorem covers existence, uniqueness, positivity, injectivity,
+    surjectivity and maximal even runs for A382822. The general division
+    classification serves as a supporting result. The separate observation about
+    fixed points in the OEIS entry is outside this comparison.
+  axioms: [propext, Quot.sound, Classical.choice]
+  main_results:
+    - declaration: OEIS.a382822
+      file: Solution.lean
+      comparator_config: comparator.json
+      axioms: [propext, Quot.sound, Classical.choice]
+      literature_dependencies: []
+
+automation:
+  methods:
+    - method: agent
+      models: ["Gemini 4 Neon"]
+      tool_setup: "Preliminary research for the wider project."
+    - method: agent
+      models: ["GPT-6.3 Astra"]
+      framework: "Codex"
+      tool_setup: >-
+        Mathematical arguments, Lean proofs, port to Lean 4.37.1, packaging,
+        local checks and exposition.
+    - method: agent
+      models: ["Claude Opus 5.6"]
+      tool_setup: >-
+        Separate cross-check of the underlying mathematics, including
+        an independent check of the permutation argument and related work.
+  notes: >-
+    Jonathan Radeck (JonRad2001) initiated the research, funded computing access,
+    set the priorities, required independent checks and formal verification,
+    and authorized public release. He maintains the project. AI systems developed the mathematical
+    arguments and wrote the Lean proofs. The human project credit does not imply
+    sole mathematical authorship or personal verification of the proofs.
+
+fidelity:
+  divergences: >-
+    We interpret the greedy choice as positive, consistently with the OEIS
+    program and values. Index zero is padded with zero and excluded from the
+    history and from the bijection. The even fallback is unconditional once
+    the half has appeared. There is no extra freshness test. We strengthen
+    the finite run observation to exact maximal runs for all positive lengths.
+
+review:
+  status: agent-reviewed
+  reviewers: ["Claude Opus 5.6"]
+  notes: >-
+    The separate AI check concerns the underlying project mathematics.
+    This port has also been checked locally by software. There is no claim of
+    human mathematical review, endorsement by the source authors, priority,
+    official Palomar verification or registration.
+
+alignment:
+  namespace: OEIS
+  statements:
+    - source: "A382822, defining rule and permutation conjecture"
+      lean: OEIS.a382822
+      module: Solution
+      status: proved
+      note: >-
+        The same theorem in Challenge.lean gives a complete direct proof.
+        Both declarations quantify over an actual sequence and determine it uniquely.
+    - source: "A382822, comment on lengths of runs of even terms"
+      lean: OEIS.a382822
+      module: Solution
+      status: proved
+      note: >-
+        The last conjunct asserts that a block starting at 2^L has an odd
+        predecessor and odd successor for every L greater than zero.
